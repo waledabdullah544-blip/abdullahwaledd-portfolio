@@ -432,7 +432,14 @@ button.pill{background:none;color:inherit;font:inherit;cursor:pointer}
     }
     root.innerHTML=h+'<p class="note" id="adm-status"></p>';
   }
-  function prep(f,mw){return new Promise(function(res,rej){var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var k=Math.min(1,mw/im.naturalWidth),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);function fin(b){toData(b).then(function(d){res({src:d,w:c.width,h:c.height,blob:b})})}c.toBlob(function(b){if(b&&b.type==='image/webp')fin(b);else c.toBlob(fin,'image/jpeg',.88)},'image/webp',.86)};im.onerror=rej;im.src=u})}
+  function enc(c,q,cb){c.toBlob(function(b){if(b&&b.type==='image/webp')cb(b);else c.toBlob(cb,'image/jpeg',Math.min(.9,q+.08))},'image/webp',q)}
+  function prep(f,mw){return new Promise(function(res,rej){var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){
+    function mk(w){var k=Math.min(1,w/im.naturalWidth),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);return c}
+    var c=mk(mw),o=document.createElement('canvas');o.width=o.height=1;var g=o.getContext('2d');g.drawImage(c,0,0,1,1);var px=g.getImageData(0,0,1,1).data,col='#'+[0,1,2].map(function(i){return ('0'+px[i].toString(16)).slice(-2)}).join('');
+    var tw=mw>=1400?800:480,small=c.width>tw*1.15?mk(tw):null,out={w:c.width,h:c.height,c:col,mw:tw};
+    URL.revokeObjectURL(u);
+    enc(c,.82,function(b){out.blob=b;toData(b).then(function(d){out.src=d;if(!small)return res(out);enc(small,mw>=1400?.74:.7,function(sb){out.mblob=sb;out.mw=small.width;res(out)})})})
+  };im.onerror=rej;im.src=u})}
   function mv(a,i,d){var j=i+d;if(j<0||j>=a.length)return;var t=a[i];a[i]=a[j];a[j]=t}
   async function toData(b){return new Promise(function(ok){var r=new FileReader();r.onload=function(){ok(r.result)};r.readAsDataURL(b)})}
   var busy=false;
@@ -446,7 +453,8 @@ button.pill{background:none;color:inherit;font:inherit;cursor:pointer}
         say('\u062c\u0627\u0631\u064a \u0631\u0641\u0639 \u0627\u0644\u0635\u0648\u0631 '+(n+1)+'/'+up.length+'...');
         var nm='images/'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+(up[n].blob.type==='image/jpeg'?'.jpg':'.webp');
         await put(nm,b64(new Uint8Array(await up[n].blob.arrayBuffer())),'Add image');
-        up[n].src=nm;delete up[n].blob;
+        if(up[n].mblob){var sn='images/s/'+nm.slice(7);await put(sn,b64(new Uint8Array(await up[n].mblob.arrayBuffer())),'Add image');up[n].m=sn}else{delete up[n].mw}
+        up[n].src=nm;delete up[n].blob;delete up[n].mblob;
       }
       say('\u062c\u0627\u0631\u064a \u062d\u0641\u0638 \u0627\u0644\u0645\u0648\u0642\u0639...');
       var srcTxt=await getRaw();
@@ -458,7 +466,7 @@ button.pill{background:none;color:inherit;font:inherit;cursor:pointer}
   async function dlHtml(){
     say('\u062c\u0627\u0631\u064a \u0627\u0644\u062a\u062c\u0647\u064a\u0632...');
     try{
-      var d=JSON.parse(JSON.stringify(draft,function(k,v){return k==='blob'?undefined:v}));
+      var d=JSON.parse(JSON.stringify(draft,function(k,v){return k==='blob'||k==='mblob'?undefined:v}));
       var srcTxt=await getRaw(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([inject(srcTxt,d)],{type:'text/html'}));a.download='index.html';document.body.appendChild(a);a.click();say('\u062a\u0645 \u0627\u0644\u062a\u0646\u0632\u064a\u0644');
     }catch(x){say('\u0641\u0634\u0644: '+er(x))}
   }
