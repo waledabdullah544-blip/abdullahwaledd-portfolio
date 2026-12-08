@@ -104,7 +104,7 @@ nav.past ul{flex-direction:row;gap:28px}
 .hero .pill:hover{background:#fff;color:#030a22;border-color:#fff}
 main{min-height:60vh}
 .card .img{background:var(--felt)}
-.page{animation:pg .9s var(--ease) both}
+.page{animation:pg .3s ease-out both}
 @keyframes pg{from{opacity:0;transform:translateY(14px)}}
 .ptitle{font-weight:300;font-size:clamp(40px,7vw,78px);line-height:1.1;margin-bottom:var(--gap)}
 .facts{margin-top:var(--gap)}
@@ -350,6 +350,8 @@ button.pill{background:none;color:inherit;font:inherit;cursor:pointer}
     document.querySelector('#p-work .grid').insertAdjacentHTML('beforeend','<a class="card" href="#/'+E(p.id)+'"><div class="img"><img '+cc+' alt="'+E(p.name.en)+'" loading="lazy" decoding="async"></div><h3 '+D(ti,ta)+'>'+E(ti)+'</h3><p '+D(p.desc.en,p.desc.ar)+'>'+E(p.desc.en)+'</p></a>');
     document.getElementById('proj-pages').insertAdjacentHTML('beforeend','<section class="page" id="p-'+E(p.id)+'" hidden><div class="wrap proj"><h1 class="ptitle" '+D(p.name.en,p.name.ar)+'>'+E(p.name.en)+'</h1><p class="lead" '+D(p.desc.en,p.desc.ar)+'>'+E(p.desc.en)+'</p><figure><img '+cv+' alt="" loading="lazy" decoding="async"></figure>'+p.images.map(function(i){return '<figure><img src="'+E(i.src)+'" width="'+i.w+'" height="'+i.h+'"'+SS(i)+' alt="'+E(i.alt)+'" loading="lazy" decoding="async"></figure>'}).join('')+'<div class="meta"><a class="pill" href="#/work" '+D('All work','\u0643\u0644 \u0627\u0644\u0623\u0639\u0645\u0627\u0644')+'>All work</a></div></div></section>');
   });
+  function pre(e){var c=e.target.closest&&e.target.closest('a.card');if(!c||c.__p)return;c.__p=1;var id=c.getAttribute('href').slice(2),pr=SD.projects.filter(function(p){return p.id===id})[0];if(!pr)return;var sm=innerWidth<=700;pr.images.slice(0,2).forEach(function(i){new Image().src=(sm&&i.m)||i.src})}
+  document.addEventListener('pointerover',pre,{passive:true});document.addEventListener('touchstart',pre,{passive:true});
   function set(l){
     document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
     document.querySelectorAll('[data-'+l+']').forEach(function(e){e.innerHTML=e.getAttribute('data-'+l)});
@@ -372,7 +374,8 @@ button.pill{background:none;color:inherit;font:inherit;cursor:pointer}
     hero.hidden=h!=='home';document.getElementById('home-main').hidden=h!=='home';
     document.querySelectorAll('.page').forEach(function(p){p.hidden=p.id!=='p-'+h});
     document.querySelectorAll('nav ul a,.sheet a').forEach(function(a){if(a.getAttribute('href')==='#/'+(SD.projects.some(function(p){return p.id===h})?'work':h))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-    window.scrollTo(0,0);
+    window.scrollTo({top:0,left:0,behavior:'instant'});
+    if(h!=='home'&&h!=='admin')document.querySelectorAll('#p-'+h+' img').forEach(function(im,k){if(k<3)im.loading='eager'});
     if(window.__title)window.__title();
   }
   var TT={en:{home:'Abdullah Walid \u2014 Brand identity designer',about:'About',work:'Work',services:'Services',contact:'Contact',admin:'Admin'},ar:{home:'\u0639\u0628\u062f\u0627\u0644\u0644\u0647 \u0648\u0644\u064a\u062f \u2014 \u0645\u0635\u0645\u0645 \u0647\u0648\u064a\u0627\u062a \u0628\u0635\u0631\u064a\u0629',about:'\u0646\u0628\u0630\u0629',work:'\u0627\u0644\u0623\u0639\u0645\u0627\u0644',services:'\u0627\u0644\u062e\u062f\u0645\u0627\u062a',contact:'\u062a\u0648\u0627\u0635\u0644',admin:'\u0627\u0644\u0625\u062f\u0627\u0631\u0629'}};
