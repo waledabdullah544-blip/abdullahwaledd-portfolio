@@ -39,8 +39,8 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Images & favicon: stale-while-revalidate
-  if (url.pathname.includes('/images/') || url.pathname.endsWith('/favicon.svg')) {
+  // Images, logo & favicon: stale-while-revalidate
+  if (url.pathname.includes('/images/') || url.pathname.endsWith('/favicon.svg') || url.pathname.endsWith('/name-ar.webp')) {
     e.respondWith(
       caches.open(IMG_C).then((c) =>
         c.match(req).then((hit) => {
