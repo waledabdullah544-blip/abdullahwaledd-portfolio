@@ -60,7 +60,7 @@ nav ul{display:flex;gap:28px;list-style:none;padding:0}
 @keyframes rise{from{transform:translateY(8%);opacity:0}}
 .hero .sub{position:absolute;z-index:2;bottom:calc(40px + env(safe-area-inset-bottom,0px));inset-inline-end:28px;font-size:16px;text-align:end}
 .scroll{position:absolute;z-index:2;bottom:calc(28px + env(safe-area-inset-bottom,0px));inset-inline-start:28px;width:96px;height:96px}
-.scroll svg{width:100%;height:100%;animation:spin 14s linear infinite}
+.scroll svg{width:100%;height:100%;animation:spin 14s linear infinite;text-rendering:geometricPrecision}
 @keyframes spin{to{transform:rotate(360deg)}}
 .scroll text{fill:#fff;font-size:11px;font-family:'Inter','IBM Plex Sans Arabic',sans-serif;letter-spacing:.12em}
 :lang(ar) .scroll text{letter-spacing:0;font-size:10.5px}
@@ -192,8 +192,8 @@ button.pill{background:none;color:inherit;font:inherit;cursor:pointer}
 @media(max-width:700px){
   .channels a{flex-direction:column;align-items:flex-start;gap:6px;padding:22px 0}
   .channels a span{text-align:start;font-size:15px}
-  .facts li,#p-services .list li,#home-dyn .list li{flex-direction:column;gap:6px}
-  .facts li span,#p-services .list li span,#home-dyn .list li span{text-align:start}
+  .facts li,#p-services .list li,#home-dyn .list li{flex-direction:column;align-items:flex-start;gap:8px}
+  .facts li b,#p-services .list li b,#home-dyn .list li b,.facts li span,#p-services .list li span,#home-dyn .list li span{width:100%;text-align:start}
 }
 /* footer */
 .foot{margin-top:152px;background:#030a22;color:#fff;position:relative;overflow:hidden;contain:layout style paint;padding:96px 28px calc(48px + env(safe-area-inset-bottom,0px))}
@@ -355,12 +355,23 @@ button.pill{background:none;color:inherit;font:inherit;cursor:pointer}
   });
   function pre(e){var cn=navigator.connection;if(cn&&(cn.saveData||/2g/.test(cn.effectiveType||'')))return;var c=e.target.closest&&e.target.closest('a.card');if(!c||c.__p)return;c.__p=1;var id=c.getAttribute('href').slice(2),pr=SD.projects.filter(function(p){return p.id===id})[0];if(!pr)return;var sm=innerWidth*(devicePixelRatio||1)<=750;[pr.cover].concat(pr.images.slice(0,1)).forEach(function(i){if(i&&i.src)new Image().src=(sm&&i.m)||i.src})}
   document.addEventListener('pointerover',pre,{passive:true});document.addEventListener('touchstart',pre,{passive:true});
+  function fitBadge(){
+    if(!stp||!stp.getComputedTextLength)return;
+    var tx=stp.parentNode,l=document.documentElement.lang;
+    if(l!=='ar'){tx.style.fontSize='';return}
+    tx.style.fontSize='10.5px';
+    var len=stp.getComputedTextLength(),cp=document.getElementById('c');
+    if(!len||!cp||!cp.getTotalLength)return;
+    var sz=10.5*(cp.getTotalLength()*0.98/len);
+    if(sz>=7&&sz<=14)tx.style.fontSize=sz.toFixed(2)+'px';
+  }
   function set(l){
     document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
     document.querySelectorAll('[data-'+l+']').forEach(function(e){e.innerHTML=e.getAttribute('data-'+l)});
     document.querySelectorAll('[data-alt-'+l+']').forEach(function(e){e.alt=e.getAttribute('data-alt-'+l)});
     if(hh){hh.setAttribute('lang',l);hh.setAttribute('dir',l==='ar'?'rtl':'ltr')}
-    if(stp)stp.textContent=l==='ar'?'\u0627\u0646\u0632\u0644 \u0644\u0644\u0623\u0633\u0641\u0644 \u00b7 \u0627\u0646\u0632\u0644 \u0644\u0644\u0623\u0633\u0641\u0644 \u00b7 \u0627\u0646\u0632\u0644 \u0644\u0644\u0623\u0633\u0641\u0644 \u00b7 ':'SCROLL DOWN \u00b7 SCROLL DOWN \u00b7 ';
+    if(stp)stp.textContent=l==='ar'?'\u0627\u0646\u0632\u0644 \u0644\u0644\u0623\u0633\u0641\u0644 \u00b7 \u0627\u0646\u0632\u0644 \u0644\u0644\u0623\u0633\u0641\u0644 \u00b7 \u0627\u0646\u0632\u0644 \u0644\u0644\u0623\u0633\u0641\u0644 \u00b7 \u0627\u0646\u0632\u0644 \u0644\u0644\u0623\u0633\u0641\u0644 \u00b7':'SCROLL DOWN \u00b7 SCROLL DOWN \u00b7 ';
+    fitBadge();if(l==='ar'&&document.fonts&&document.fonts.ready)document.fonts.ready.then(fitBadge);
     if(tb)tb.setAttribute('aria-label',l==='ar'?'\u062a\u0628\u062f\u064a\u0644 \u0627\u0644\u0645\u0638\u0647\u0631':'Toggle theme');
     btns.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===l)});
     try{localStorage.setItem('lang',l)}catch(x){}
